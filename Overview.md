@@ -57,7 +57,59 @@ Finally, you may need to edit scripts to get the intended effect. For instance, 
 
 
 ## YOLO Model ROI Uploading
-`run_yolo_model_on_video_and_upload_rois.py` - 
-`run_yolo_model_on_video_and_upload_rois.sbatch` -  
 
-You must have "tator_token.txt" set to a proper user access token. 
+ * `run_yolo_model_on_video_and_upload_rois.sbatch` -  Launches the python script below using sbatch on a gpu node. Accepts all the same command line arguments, and additionally automatically includes the `--device=0` and `--token` flags. The token value from "tator_token.txt" is used. 
+
+ * `run_yolo_model_on_video_and_upload_rois.py` - This script runs inference of a trained yoloV5 .pt model on the frames of a local video file and uploads the detected ROIs to the corresponding media on tator. This one has a lot of inputs...
+
+### run_yolo_model_on_video_and_upload_rois.py
+To interact with tator the --token flag must be set. The media has to already have been uploaded to tator and the filenames of the local video file and the media on tator must match. If a video's name IS on tator but does NOT match, the `--media-id` flag may be used to force ROI uploads to a particular media. A listfile of classlabels for the model must also be included and match the class labels already on tator; any class that is unknown to tator will be skipped. `--frame-offset -1` should used to account for tator being 0-indexed and and `--skip-title-frame` should be used avoid processing the first frame of a video. Below is an example command, and below that is the `--help` output for the script; it outlines the many available and default settings of the script.
+
+Example: `python3 run_yolo_model_on_video_and_upload_rois.py demodata/EN_EN655_27Jul2020_005.mp4 models/OTZ_AR43_15Mar2020_003_restricted__20220916T154032_1280_yolov5x.pt --classlist models/restricted_classlist.txt --skip-title-frame --frame-offset -1 --img-size 1280 --conf-thres 0.95 --half --device=0 --token $(cat tator_token.txt)`
+
+```
+usage: run_yolo_model_on_video_and_upload_rois.py 
+    [-h] [--host HOST] --token TOKEN [--project PROJECT]
+    [--localization_type LOCALIZATION_TYPE]
+    [--class-attribute CLASS_ATTRIBUTE] [--media_id MEDIA_ID]
+    [--frame-offset FRAME_OFFSET] [--skip-title-frame] --classlist
+    MODEL_CLASSLIST [--imgsz IMGSZ [IMGSZ ...]] [--conf-thres CONF_THRES]
+    [--iou-thres IOU_THRES] [--max-det MAX_DET] [--device DEVICE]
+    [--agnostic-nms] [--half]
+    MEDIA MODEL
+
+positional arguments:
+  MEDIA                 the data/viideo you want to process
+  MODEL                 the yolo model (weights) to apply to MEDIA
+
+optional arguments:
+  -h, --help            show this help message and exit
+
+Tator Parameters:
+  --host HOST           Default is "https://tator.whoi.edu"
+  --token TOKEN         Tator user-access token (required)
+  --project PROJECT     Default is "1" for the ISIIS project
+  --localization_type LOCALIZATION_TYPE
+                        Default is "1" for Shadowgraph ROI localization_type id
+  --class-attribute CLASS_ATTRIBUTE
+                        Default is the localization_type "Class" attribute)
+  --media_id MEDIA_ID   [optional] tator media id reference
+  --frame-offset FRAME_OFFSET
+                        Frame number offset. Eg: -1. Default is 0
+  --skip-title-frame    If invoked, the first frame of the video will be skipped
+
+Model Parameters:
+  --classlist MODEL_CLASSLIST
+                        A file with the ordered list of class names, newlines deliminated
+  --imgsz IMGSZ [IMGSZ ...], --img IMGSZ [IMGSZ ...], --img-size IMGSZ [IMGSZ ...]
+                        inference size h,w
+  --conf-thres CONF_THRES
+                        confidence threshold
+  --iou-thres IOU_THRES
+                        NMS IoU threshold
+  --max-det MAX_DET     maximum detections per image
+  --device DEVICE       cuda device, i.e. 0 or 0,1,2,3 or cpu
+  --agnostic-nms        class-agnostic NMS
+  --half                use FP16 half-precision inference
+
+```

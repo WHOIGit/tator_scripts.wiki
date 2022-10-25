@@ -7,18 +7,22 @@ Clone the git repo and set up the venv environment
 git clone git@github.com:WHOIGit/tator_yolo_scripts.git
 cd tator_yolo_scripts
 python3 -m venv venv
+cp bin/mp4dump venv/bin/
 source venv/bin/activate
 pip install -r requirements.txt
+cp bin/mp4dump venv/bin/
 ```
 
-Note: If you're setting this up on the HPC, make sure you are using the python3 module for the creation of venv, ie `module load python3/3.9.10`
+Note: If you're setting this up on the HPC, make sure you are using the python3 module for the creation of venv, ie `module load python3/3.9.10`. Enabling modules is otherwise already handled by sbatch scripts.
+
+Note: to use the tator api you will need to update `tator_token.txt` with an appropriate tator user-access token. See [API Token](https://tator.whoi.edu/token). On `scratch/IFCB/tator` a token for user "hpc" is already installed, as is the python venv environment.
 
 
 # Scripts
 
 ## Design Paradigms
 
-Scripts that end in `.sbatch` are designed to be used with slurm's sbatch command. They furthermore accept additional positional arguments which will be described for each script.
+Scripts that end in `.sbatch` are designed to be used with slurm's sbatch command and can be used directly from a login-node. They furthermore accept additional positional arguments which are be described for each script in the next sections. If you intend to use python scripts directly, first use `srun` to access an appropriate node, then use `source venv/bin/activate` to activate the installed environment.
 
 Some sbatch scripts have a sister-script that runs an array of jobs. These scripts typically have the word "list" in their filename and  accept as input a newline-deliminated text file of entries. Each entry in the list text file must follow the correct formatting as for the single-usecase script. Typically these are full-paths to video files or tiff directories. 
 
@@ -40,11 +44,18 @@ We will use `video_list.txt` and `tiffdir_list.txt` in the following examples wh
 
 
 ## Tiff Utilities
-``
+* `check_tiff_dir.sbatch` - Accepts a single parameter: a directory containing tiff frames. This script sequentially checks that all tiff frames in a directory are accounted. Any missing frames get listed in a file under the "tiffcheck_output" directory. The .txt file of missing frames bears the name of the tiff's parent directory. Missing frames and frames that have differing names (besides the frame number) halts the processing of tiff frames to video, so running this check for video-to-be is important.
+* `check_tiff_dir_list.sbatch` - As above, but accepts a listfile of directories. 
+* `convert_tiff_dir_to_video.sbatch` - Accepts a single parameter: a directory containing tiff frames. This script creates a .mp4 video file based on the tiff files in the input directory. Additionally, a title frame is added at the start of the video (tator is 0-indexed and the raw tiff frames are 1-indexed; an extra title frame helps with this discrepancy). The video file is created in the "tiff2video_output" directory and bears the name of the tiffs' parent directory.
+* `convert_tiff_dir_list_to_videos.sbatch` - As above, but accepts a listfile of directories. The same listfile and array-values as `check_tiff_dir_list.sbatch` should be used. 
 
 
 ## Video Uploading
+* `upload_video.sbatch` - 
+* `upload_video_list.sbatch` - 
+
 
 ## YOLO Model ROI Uploading
-
+`run_yolo_model_on_video_and_upload_rois.py` - 
+`run_yolo_model_on_video_and_upload_rois.sbatch` -  
 

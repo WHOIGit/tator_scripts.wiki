@@ -41,21 +41,23 @@ A list of tiff directories would look something like this: `find /full/path/to/t
 
 We will use `video_list.txt` and `tiffdir_list.txt` in the following examples where relevant. 
 
+Finally, you may need to edit scripts to get the intended effect. For instance, the default mail-to person in these scripts is hsosik. If you are not hsosik, you should change these. These script expect uploads to go to a particular tator instance and project. HOST, PROJ_ID and MEDIA_ID may need to be changed in some files to target the appropriate endpoint. Finally, some automation like the determination cruise-id to be used as a "section" or folder on tator MAY NOT BE APPROPRIATE for all video filename formats. It is important to be aware of these details when processing jobs. It is always recommended to review a listfile before running an array of jobs. 
 
 
 ## Tiff Utilities
-* `check_tiff_dir.sbatch` - Accepts a single parameter: a directory containing tiff frames. This script sequentially checks that all tiff frames in a directory are accounted. Any missing frames get listed in a file under the "tiffcheck_output" directory. The .txt file of missing frames bears the name of the tiff's parent directory. Missing frames and frames that have differing names (besides the frame number) halts the processing of tiff frames to video, so running this check for video-to-be is important.
+* `check_tiff_dir.sbatch` - Accepts a single parameter: a directory containing tiff frames. This script sequentially checks that all tiff frames in a directory are accounted. Any missing frames get listed in a file under the "tiffcheck_output" directory. The .txt file of missing frames bears the name of the tiff's parent directory. Missing frames and frames that have differing names (besides the frame number) halts the processing of tiff frames to video, so running this check for before running convert_tiff_dir_to_video.sbatch is important. Slurm log files for this script can be found under `slogs/tiffcheck`
 * `check_tiff_dir_list.sbatch` - As above, but accepts a listfile of directories. 
-* `convert_tiff_dir_to_video.sbatch` - Accepts a single parameter: a directory containing tiff frames. This script creates a .mp4 video file based on the tiff files in the input directory. Additionally, a title frame is added at the start of the video (tator is 0-indexed and the raw tiff frames are 1-indexed; an extra title frame helps with this discrepancy). The video file is created in the "tiff2video_output" directory and bears the name of the tiffs' parent directory.
+* `convert_tiff_dir_to_video.sbatch` - Accepts a single parameter: a directory containing tiff frames. This script creates a .mp4 video file based on the tiff files in the input directory. Additionally, a title frame is added at the start of the video (tator is 0-indexed and the raw tiff frames are 1-indexed; an extra title frame helps with this discrepancy). The video file is created in the "tiff2video_output" directory and bears the name of the tiffs' parent directory. Slurm log files for this script can be found under `slogs/tiff2video`
 * `convert_tiff_dir_list_to_videos.sbatch` - As above, but accepts a listfile of directories. The same listfile and array-values as `check_tiff_dir_list.sbatch` should be used. 
 
 
 ## Video Uploading
-* `upload_video.sbatch` - 
-* `upload_video_list.sbatch` - 
+* `upload_video.sbatch` - Accepts a single parameter: a video file. This script uploads a video file up to tator. The project-id and media-type are pre-set in the script to correspond with the "ISIIS" project and "Shadowgraph" media-type of the current instance of tator at time of writing. This script handles the transcoding of the video file to streaming formats of different resolutions, as well as the uploading of those transcodes to tator. You must have "tator_token.txt" set to a proper user access token. Transcode files are saved under `tator_transcode_workspace`. Slurm log files for this script can be found under `slogs/video2tator`; check the log for errors if your upload fails. On tator, videos will be added to a "section" or Folder derived from the video's filename: specifically, the characters between the first and second "_" underscore are used (this typically corresponds with a cruise id, but not always!)
+* `upload_video_list.sbatch` - As above, but accepts a listfile of video filepaths.
 
 
 ## YOLO Model ROI Uploading
 `run_yolo_model_on_video_and_upload_rois.py` - 
 `run_yolo_model_on_video_and_upload_rois.sbatch` -  
 
+You must have "tator_token.txt" set to a proper user access token. 

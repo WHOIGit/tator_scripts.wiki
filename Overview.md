@@ -50,11 +50,19 @@ Finally, you may need to edit scripts to get the intended effect. For instance, 
 * `convert_tiff_dir_to_video.sbatch` - Accepts a single parameter: a directory containing tiff frames. This script creates a .mp4 video file based on the tiff files in the input directory. Additionally, a title frame is added at the start of the video (tator is 0-indexed and the raw tiff frames are 1-indexed; an extra title frame helps with this discrepancy). The video file is created in the "tiff2video_output" directory and bears the name of the tiffs' parent directory. Slurm log files for this script can be found under `slogs/tiff2video`
 * `convert_tiff_dir_list_to_videos.sbatch` - As above, but accepts a listfile of directories. The same listfile and array-values as `check_tiff_dir_list.sbatch` should be used. 
 
+### EXAMPLE COMMANDS
+`sbatch --array=3,5-11 check_tiff_dir_list.sbatch listfiles/tiff2vid_EN644_v1.txt`
+`sbatch convert_tiff_dir_to_video.sbatch /vortexfs1/share/nes-lter/Stingray/data/NESLTER_EN644/NESLTER_EN644_23Aug2019_005`
+`sbatch --array=3,5,7-11 convert_tiff_dir_list_to_videos.sbatch listfiles/tiff2vid_EN644_v1.txt`
+
+
 
 ## Video Uploading
 * `upload_video.sbatch` - Accepts a single parameter: a video file. This script uploads a video file up to tator. The project-id and media-type are pre-set in the script to correspond with the "ISIIS" project and "Shadowgraph" media-type of the current instance of tator at time of writing. This script handles the transcoding of the video file to streaming formats of different resolutions, as well as the uploading of those transcodes to tator. You must have "tator_token.txt" set to a proper user access token. Transcode files are saved under `tator_transcode_workspace`. Slurm log files for this script can be found under `slogs/video2tator`; check the log for errors if your upload fails. On tator, videos will be added to a "section" or Folder derived from the video's filename: specifically, the characters between the first and second "_" underscore are used (this typically corresponds with a cruise id, but not always!)
 * `upload_video_list.sbatch` - As above, but accepts a listfile of video filepaths.
 
+### EXAMPLE COMMANDS
+`sbatch --array=1-$(wc -l < listfiles/videos2tator_batch2.txt)%1 upload_video_list.sbatch listfiles/videos2tator_batch2.txt
 
 ## YOLO Model ROI Uploading
 

@@ -50,8 +50,11 @@ Finally, you may need to edit scripts to get the intended effect. For instance, 
 * `convert_tiff_dir_list_to_videos.sbatch` - As above, but accepts a listfile of directories. The same listfile and array-values as `check_tiff_dir_list.sbatch` should be used. 
 
 ### EXAMPLE COMMANDS
+
 `sbatch --array=3,5-11 check_tiff_dir_list.sbatch listfiles/tiff2vid_EN644_v1.txt`
+
 `sbatch convert_tiff_dir_to_video.sbatch /vortexfs1/share/nes-lter/Stingray/data/NESLTER_EN644/NESLTER_EN644_23Aug2019_005`
+
 `sbatch --array=3,5,7-11 convert_tiff_dir_list_to_videos.sbatch listfiles/tiff2vid_EN644_v1.txt`
 
 
@@ -61,7 +64,8 @@ Finally, you may need to edit scripts to get the intended effect. For instance, 
 * `upload_video_list.sbatch` - As above, but accepts a listfile of video filepaths.
 
 ### EXAMPLE COMMANDS
-`sbatch --array=1-$(wc -l < listfiles/videos2tator_batch2.txt)%1 upload_video_list.sbatch listfiles/videos2tator_batch2.txt
+
+`sbatch --array=1-$(wc -l < listfiles/videos2tator_batch2.txt)%1 upload_video_list.sbatch listfiles/videos2tator_batch2.txt`
 
 ## YOLO Model ROI Uploading
 

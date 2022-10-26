@@ -36,10 +36,9 @@ Here are some array examples.
  * `--array=11,22,50-60%1` Comma'd and range value can be mixed. Also NOTE the `%1` at the end, this notation limits the number of concurrent jobs. "%1" ensures that only one job is run at a time. This can be important for uploading media so as not to overwhelm the server with simultaneous requests. 
 
 Creating a list file is most easily achieved using the `find` command. 
-To create a list of video files for instance would look something like this: `find /full/path/to/video/directory` -type f -name "*.mp4" | sort > video_list.txt`
+To create a list of video files for instance would look something like this: `find /full/path/to/video/directory -type f -name "*.mp4" | sort > video_list.txt`
 A list of tiff directories would look something like this: `find /full/path/to/tiff_dir/parent/directory -type d -name "*DEPLOYMENT-ID*"` | sort > tiffdir_list.txt`
 
-We will use `video_list.txt` and `tiffdir_list.txt` in the following examples where relevant. 
 
 Finally, you may need to edit scripts to get the intended effect. For instance, the default mail-to person in these scripts is hsosik. If you are not hsosik, you should change these. These script expect uploads to go to a particular tator instance and project. HOST, PROJ_ID and MEDIA_ID may need to be changed in some files to target the appropriate endpoint. Finally, some automation like the determination cruise-id to be used as a "section" or folder on tator MAY NOT BE APPROPRIATE for all video filename formats. It is important to be aware of these details when processing jobs. It is always recommended to review a listfile before running an array of jobs. 
 

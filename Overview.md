@@ -37,7 +37,7 @@ Here are some array examples.
 
 Creating a list file is most easily achieved using the `find` command. 
 To create a list of video files for instance would look something like this: `find /full/path/to/video/directory -type f -name "*.mp4" | sort > listfiles/video_list.txt`
-A list of tiff directories would look something like this: `find /full/path/to/tiff_dir/parent/directory -type d -name "*DEPLOYMENT-ID*"` | sort > listfiles/tiffdir_list.txt`
+A list of tiff directories would look something like this: `find /full/path/to/tiff_dir/parent/directory -type d -name "*DEPLOYMENT-ID*" | sort > listfiles/tiffdir_list.txt`
 
 
 Finally, you may need to edit scripts to get the intended effect. For instance, the default mail-to person in these scripts is hsosik. If you are not hsosik, you should change these. These script expect uploads to go to a particular tator instance and project. HOST, PROJ_ID and MEDIA_ID may need to be changed in some files to target the appropriate endpoint. Finally, some automation like the determination cruise-id to be used as a "section" or folder on tator MAY NOT BE APPROPRIATE for all video filename formats. It is important to be aware of these details when processing jobs. It is always recommended to review a listfile before running an array of jobs. 

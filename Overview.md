@@ -7,7 +7,6 @@ Clone the git repo and set up the venv environment
 git clone git@github.com:WHOIGit/tator_yolo_scripts.git
 cd tator_yolo_scripts
 python3 -m venv venv
-cp bin/mp4dump venv/bin/
 source venv/bin/activate
 pip install -r requirements.txt
 cp bin/mp4dump venv/bin/

@@ -1,5 +1,7 @@
 Welcome to the tator_yolo_scripts wiki!
 
+2023-07-05 Major Update: yolov5 is removed from the project. Scripts for working with user-installed versions of yolo are instead implemented
+
 # Installation
 
 Clone the git repo and set up the venv environment
@@ -19,7 +21,17 @@ Note: to use the tator api you will need to update `tator_token.txt` with an app
 
 # Scripts
 
-## Design Paradigms
+For all following scripts, you may invoke the `--help` flag to get a list of available command line arguments. 
+
+* `api_util.py` - This tool helps you explore the content available on tator.
+* `download_localizations.py` - This downloads specified localizations to a CSV. It can optionally download video frames and localization clippings too.
+* `convert_localization_csv_to_yolo_training.py` - Converts a localization csv to a directory suitable for use with yolo training. The CSV must contain a column of paths to local video frame files.
+* `convert_yolo_labels_to_localization_csv.py` - Converts a directory of yolo labels to a csv which can then be uploaded to tator.
+* `upload_localizations.py` - This uploads localizations from a csv, incl. custom attributes, to tator.
+
+See `train_pipeline_demo.sh` for an example for how the above scripts can be used to train a yolo model and upload the validation results to tator. 
+
+## SLURM SBATCH Design Paradigms
 
 Scripts that end in `.sbatch` are designed to be used with slurm's sbatch command and can be used directly from a login-node. They furthermore accept additional positional arguments which are be described for each script in the next sections. If you intend to use python scripts directly, first use `srun` to access an appropriate node, then use `source venv/bin/activate` to activate the installed environment.
 
@@ -39,10 +51,11 @@ To create a list of video files for instance would look something like this: `fi
 A list of tiff directories would look something like this: `find /full/path/to/tiff_dir/parent/directory -type d -name "*DEPLOYMENT-ID*" | sort > listfiles/tiffdir_list.txt`
 
 
-Finally, you may need to edit scripts to get the intended effect. For instance, the default mail-to person in these scripts is hsosik. If you are not hsosik, you should change these. These script expect uploads to go to a particular tator instance and project. HOST, PROJ_ID and MEDIA_ID may need to be changed in some files to target the appropriate endpoint. Finally, some automation like the determination cruise-id to be used as a "section" or folder on tator MAY NOT BE APPROPRIATE for all video filename formats. It is important to be aware of these details when processing jobs. It is always recommended to review a listfile before running an array of jobs. 
+Finally, you may need to edit scripts to get the intended effect. For instance, the default mail-to person in these scripts is needs to be entered/specified. These script expect uploads to go to a particular tator instance and project. HOST, PROJ_ID and MEDIA_ID may need to be changed in some files to target the appropriate endpoint. Finally, some automation like the determination cruise-id to be used as a "section" or folder on tator MAY NOT BE APPROPRIATE for all video filename formats. It is important to be aware of these details when processing jobs. It is always recommended to review a listfile before running an array of jobs. 
 
 
 ## Tiff Utilities
+The ISIIS project uses tiff images which need to be compiled to video before being uploaded to tator. In the `isiis_tiff_scripts` are the following script designed to help with that process.
 * `check_tiff_dir.sbatch` - Accepts a single parameter: a directory containing tiff frames. This script sequentially checks that all tiff frames in a directory are accounted. Any missing frames get listed in a file under the "tiffcheck_output" directory. The .txt file of missing frames bears the name of the tiff's parent directory. Missing frames and frames that have differing names (besides the frame number) halts the processing of tiff frames to video, so running this check for before running convert_tiff_dir_to_video.sbatch is important. Slurm log files for this script can be found under `slogs/tiffcheck`
 * `check_tiff_dir_list.sbatch` - As above, but accepts a listfile of directories. 
 * `convert_tiff_dir_to_video.sbatch` - Accepts a single parameter: a directory containing tiff frames. This script creates a .mp4 video file based on the tiff files in the input directory. Additionally, a title frame is added at the start of the video (tator is 0-indexed and the raw tiff frames are 1-indexed; an extra title frame helps with this discrepancy). The video file is created in the "tiff2video_output" directory and bears the name of the tiffs' parent directory. Slurm log files for this script can be found under `slogs/tiff2video`
@@ -66,60 +79,4 @@ Finally, you may need to edit scripts to get the intended effect. For instance, 
 
 `sbatch --array=1-$(wc -l < listfiles/videos2tator_batch2.txt)%1 upload_video_list.sbatch listfiles/videos2tator_batch2.txt`
 
-## YOLO Model ROI Uploading
 
- * `run_yolo_model_on_video_and_upload_rois.sbatch` -  Launches the python script below using sbatch on a gpu node. Accepts all the same command line arguments, and additionally automatically includes the `--device=0` and `--token` flags. The token value from "tator_token.txt" is used. 
-
- * `run_yolo_model_on_video_and_upload_rois.py` - This script runs inference of a trained yoloV5 .pt model on the frames of a local video file and uploads the detected ROIs to the corresponding media on tator. This one has a lot of inputs...
-
-### run_yolo_model_on_video_and_upload_rois.py
-To interact with tator the --token flag must be set. The media has to already have been uploaded to tator and the filenames of the local video file and the media on tator must match. If a video's name IS on tator but does NOT match, the `--media-id` flag may be used to force ROI uploads to a particular media. A listfile of classlabels for the model must also be included and match the class labels already on tator; any class that is unknown to tator will be skipped. `--frame-offset -1` should used to account for tator being 0-indexed and and `--skip-title-frame` should be used avoid processing the first frame of a video. Below is an example command, and below that is the `--help` output for the script; it outlines the many available and default settings of the script.
-
-Example: `python3 run_yolo_model_on_video_and_upload_rois.py demodata/EN_EN655_27Jul2020_005.mp4 models/OTZ_AR43_15Mar2020_003_restricted__20220916T154032_1280_yolov5x.pt --classlist models/restricted_classlist.txt --skip-title-frame --frame-offset -1 --img-size 1280 --conf-thres 0.95 --half --device=0 --token $(cat tator_token.txt)`
-
-```
-usage: run_yolo_model_on_video_and_upload_rois.py 
-    [-h] [--host HOST] --token TOKEN [--project PROJECT]
-    [--localization_type LOCALIZATION_TYPE]
-    [--class-attribute CLASS_ATTRIBUTE] [--media_id MEDIA_ID]
-    [--frame-offset FRAME_OFFSET] [--skip-title-frame] --classlist
-    MODEL_CLASSLIST [--imgsz IMGSZ [IMGSZ ...]] [--conf-thres CONF_THRES]
-    [--iou-thres IOU_THRES] [--max-det MAX_DET] [--device DEVICE]
-    [--agnostic-nms] [--half]
-    MEDIA MODEL
-
-positional arguments:
-  MEDIA                 the data/viideo you want to process
-  MODEL                 the yolo model (weights) to apply to MEDIA
-
-optional arguments:
-  -h, --help            show this help message and exit
-
-Tator Parameters:
-  --host HOST           Default is "https://tator.whoi.edu"
-  --token TOKEN         Tator user-access token (required)
-  --project PROJECT     Default is "1" for the ISIIS project
-  --localization_type LOCALIZATION_TYPE
-                        Default is "1" for Shadowgraph ROI localization_type id
-  --class-attribute CLASS_ATTRIBUTE
-                        Default is the localization_type "Class" attribute)
-  --media_id MEDIA_ID   [optional] tator media id reference
-  --frame-offset FRAME_OFFSET
-                        Frame number offset. Eg: -1. Default is 0
-  --skip-title-frame    If invoked, the first frame of the video will be skipped
-
-Model Parameters:
-  --classlist MODEL_CLASSLIST
-                        A file with the ordered list of class names, newlines deliminated
-  --imgsz IMGSZ [IMGSZ ...], --img IMGSZ [IMGSZ ...], --img-size IMGSZ [IMGSZ ...]
-                        inference size h,w
-  --conf-thres CONF_THRES
-                        confidence threshold
-  --iou-thres IOU_THRES
-                        NMS IoU threshold
-  --max-det MAX_DET     maximum detections per image
-  --device DEVICE       cuda device, i.e. 0 or 0,1,2,3 or cpu
-  --agnostic-nms        class-agnostic NMS
-  --half                use FP16 half-precision inference
-
-```
